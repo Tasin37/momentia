@@ -1,69 +1,203 @@
-import Image from "next/image";
+const featuredStyles = [
+  {
+    name: "A little more lovely",
+    category: "Soft & romantic",
+    className: "bloom",
+    initials: "A",
+    detail: "For your favorite person",
+  },
+  {
+    name: "Make a wish",
+    category: "Bright & playful",
+    className: "confetti",
+    initials: "J",
+    detail: "One big day, all yours",
+  },
+  {
+    name: "All our little moments",
+    category: "Personal & nostalgic",
+    className: "memory",
+    initials: "M",
+    detail: "A story worth celebrating",
+  },
+];
+
+function Sparkle({ className = "" }) {
+  return (
+    <span className={`sparkle ${className}`} aria-hidden="true">
+      ✳
+    </span>
+  );
+}
+
+function TemplateArtwork({ style }) {
+  return (
+    <div className={`template-artwork ${style.className}`} aria-hidden="true">
+      <span className="artwork-orbit artwork-orbit-one" />
+      <span className="artwork-orbit artwork-orbit-two" />
+      <span className="artwork-eyebrow">A DAY JUST FOR YOU</span>
+      <span className="artwork-initial">{style.initials}</span>
+      <span className="artwork-title">Happy<br />Birthday</span>
+      <span className="artwork-detail">{style.detail}</span>
+      <Sparkle className="artwork-sparkle artwork-sparkle-one" />
+      <Sparkle className="artwork-sparkle artwork-sparkle-two" />
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
+    <main>
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="Momentia home">
+          <span className="wordmark-mark" aria-hidden="true">m</span>
+          momentia
+        </a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#templates">Templates</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+        <a className="header-link" href="#templates">
+          Find your design <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <section className="hero-section" id="top">
+        <div className="hero-copy">
+          <div className="eyebrow"><span /> LITTLE PAGES, BIG FEELINGS</div>
+          <h1>
+            Make their day
+            <br />
+            <span>a little</span> <em>more</em>
+            <br />
+            <span className="hero-script">memorable.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="hero-description">
+            A birthday page made just for them. Fill it with your favorite
+            photos, the words you mean, and all the little things that make
+            them <i>them.</i>
+          </p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#templates">
+              Find a birthday design <span aria-hidden="true">↗</span>
+            </a>
+            <a className="text-link" href="#how-it-works">
+              See how it works <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="hero-note">
+            <span className="note-avatars" aria-hidden="true">
+              <span>♡</span><span>✿</span><span>✦</span>
+            </span>
+            <span>A little effort. A lot of heart.</span>
+          </div>
+        </div>
+
+        <div className="hero-art" role="img" aria-label="A preview of a birthday page">
+          <div className="hero-sunburst" aria-hidden="true" />
+          <div className="hero-photo-card">
+            <div className="hero-photo">
+              <span className="hero-photo-sun" aria-hidden="true" />
+              <span className="hero-photo-flower flower-one" aria-hidden="true">✿</span>
+              <span className="hero-photo-flower flower-two" aria-hidden="true">✿</span>
+              <span className="hero-photo-caption">the good days</span>
+            </div>
+            <div className="hero-card-copy">
+              <span className="card-kicker">FOR YOUR FAVORITE HUMAN</span>
+              <span className="card-headline">Today is all<br />about you.</span>
+              <span className="card-signoff">Made with love, always <span aria-hidden="true">♡</span></span>
+            </div>
+          </div>
+          <div className="floating-note note-top">
+            <span className="note-icon" aria-hidden="true">✦</span>
+            <span><b>Made personal</b><small>Your words, your memories</small></span>
+          </div>
+          <div className="floating-note note-bottom">
+            <span className="note-heart" aria-hidden="true">♡</span>
+            <span><b>Ready to share</b><small>A little link, a big smile</small></span>
+          </div>
+          <Sparkle className="hero-sparkle sparkle-top" />
+          <Sparkle className="hero-sparkle sparkle-side" />
+          <span className="hero-doodle" aria-hidden="true">〰</span>
+        </div>
+      </section>
+
+      <div className="ticker" aria-label="Made for the people you love">
+        <div className="ticker-track">
+          <span>THE PEOPLE YOU LOVE</span><Sparkle />
+          <span>THE DAYS YOU REMEMBER</span><Sparkle />
+          <span>THE LITTLE THINGS THAT MATTER</span><Sparkle />
+          <span>THE PEOPLE YOU LOVE</span><Sparkle />
+        </div>
+      </div>
+
+      <section className="templates-section" id="templates">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow"><span /> START WITH A FEELING</div>
+            <h2>A good place<br />to <em>begin.</em></h2>
+          </div>
+          <p>
+            A few birthday-page directions to get the ideas flowing. Pick a
+            mood, then make it yours.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="template-grid">
+          {featuredStyles.map((style, index) => (
+            <article className="template-card" key={style.name}>
+              <div className="template-preview">
+                <TemplateArtwork style={style} />
+                <span className="template-number">0{index + 1}</span>
+              </div>
+              <div className="template-meta">
+                <div>
+                  <span className="template-category">{style.category}</span>
+                  <h3>{style.name}</h3>
+                </div>
+                <span className="template-arrow" aria-hidden="true">↗</span>
+              </div>
+            </article>
+          ))}
         </div>
-      </main>
-    </div>
+        <p className="template-note">
+          These are style previews. The template editor is coming in the next
+          build step.
+        </p>
+      </section>
+
+      <section className="steps-section" id="how-it-works">
+        <div className="steps-intro">
+          <div className="eyebrow"><span /> SIMPLE BY DESIGN</div>
+          <h2>Thoughtful doesn’t<br />have to be <em>complicated.</em></h2>
+        </div>
+        <div className="steps-list">
+          <article className="step">
+            <span className="step-number">01</span>
+            <div><h3>Choose their kind of lovely</h3><p>Start with a look that feels like them.</p></div>
+            <span className="step-icon" aria-hidden="true">✳</span>
+          </article>
+          <article className="step">
+            <span className="step-number">02</span>
+            <div><h3>Add the little things</h3><p>Your favorite photos, stories, and words.</p></div>
+            <span className="step-icon" aria-hidden="true">♡</span>
+          </article>
+          <article className="step">
+            <span className="step-number">03</span>
+            <div><h3>Send a little happiness</h3><p>Share a link and make their day.</p></div>
+            <span className="step-icon" aria-hidden="true">↗</span>
+          </article>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <a className="wordmark footer-wordmark" href="#top">
+          <span className="wordmark-mark" aria-hidden="true">m</span>
+          momentia
+        </a>
+        <p>For all the people who make life feel like something.</p>
+        <a href="#top">Back to the top ↑</a>
+      </footer>
+    </main>
   );
 }

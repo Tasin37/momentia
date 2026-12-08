@@ -2,19 +2,34 @@
   "name": "momentia",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "auth:schema": "auth generate --adapter drizzle --dialect postgresql --config ./lib/auth-schema.config.js --output ./db/schema/auth-schema.js --yes",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
     "next": "16.5.1",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/pg": "8.23.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "auth": "1.7.30",
+    "dotenv": "18.0.10",
+    "drizzle-kit": "0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3"
