@@ -1,12 +1,16 @@
 import Link from "next/link";
 import AuthForm from "../auth-form.js";
+import { getSafeCallbackURL } from "../../lib/auth-redirect.js";
 
 export const metadata = {
   title: "Create an account | Momentia",
   description: "Create a Momentia account to get started.",
 };
 
-export default function SignUpPage() {
+export default async function SignUpPage({ searchParams }) {
+  const params = await searchParams;
+  const callbackURL = getSafeCallbackURL(params?.next);
+
   return (
     <main className="account-page">
       <header className="account-header">
@@ -33,7 +37,7 @@ export default function SignUpPage() {
           <p className="account-description">
             Create an account and keep your celebrations close.
           </p>
-          <AuthForm mode="sign-up" />
+          <AuthForm callbackURL={callbackURL} mode="sign-up" />
         </div>
       </section>
     </main>

@@ -46,7 +46,7 @@ export default async function DashboardPage() {
             <h1 id="dashboard-title">Hello, <em>{session.user.name.split(" ")[0]}.</em></h1>
             <p>All the people and moments you’re celebrating, in one place.</p>
           </div>
-          <Link className="button button-primary" href="/#templates">
+          <Link className="button button-primary" href="/templates">
             Find a birthday design <span aria-hidden="true">↗</span>
           </Link>
         </div>
@@ -81,7 +81,6 @@ export default async function DashboardPage() {
             <Link className="text-link" href="/#templates">
               Explore birthday styles <span aria-hidden="true">↗</span>
             </Link>
-            <small>Page creation is the next step in the build.</small>
           </div>
         )}
       </section>

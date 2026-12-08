@@ -1,47 +1,12 @@
-const featuredStyles = [
-  {
-    name: "A little more lovely",
-    category: "Soft & romantic",
-    className: "bloom",
-    initials: "A",
-    detail: "For your favorite person",
-  },
-  {
-    name: "Make a wish",
-    category: "Bright & playful",
-    className: "confetti",
-    initials: "J",
-    detail: "One big day, all yours",
-  },
-  {
-    name: "All our little moments",
-    category: "Personal & nostalgic",
-    className: "memory",
-    initials: "M",
-    detail: "A story worth celebrating",
-  },
-];
+import Link from "next/link";
+import TemplateArtwork from "./template-artwork.js";
+import { birthdayTemplates } from "../lib/birthday-templates.js";
 
 function Sparkle({ className = "" }) {
   return (
     <span className={`sparkle ${className}`} aria-hidden="true">
       ✳
     </span>
-  );
-}
-
-function TemplateArtwork({ style }) {
-  return (
-    <div className={`template-artwork ${style.className}`} aria-hidden="true">
-      <span className="artwork-orbit artwork-orbit-one" />
-      <span className="artwork-orbit artwork-orbit-two" />
-      <span className="artwork-eyebrow">A DAY JUST FOR YOU</span>
-      <span className="artwork-initial">{style.initials}</span>
-      <span className="artwork-title">Happy<br />Birthday</span>
-      <span className="artwork-detail">{style.detail}</span>
-      <Sparkle className="artwork-sparkle artwork-sparkle-one" />
-      <Sparkle className="artwork-sparkle artwork-sparkle-two" />
-    </div>
   );
 }
 
@@ -54,12 +19,12 @@ export default function Home() {
           momentia
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#templates">Templates</a>
+          <Link href="/templates">Templates</Link>
           <a href="#how-it-works">How it works</a>
         </nav>
-        <a className="header-link" href="/sign-in">
+        <Link className="header-link" href="/sign-in">
           Sign in <span aria-hidden="true">↗</span>
-        </a>
+        </Link>
       </header>
 
       <section className="hero-section" id="top">
@@ -144,8 +109,8 @@ export default function Home() {
         </div>
 
         <div className="template-grid">
-          {featuredStyles.map((style, index) => (
-            <article className="template-card" key={style.name}>
+          {birthdayTemplates.map((style, index) => (
+            <Link className="template-card" href={`/templates/${style.slug}`} key={style.id}>
               <div className="template-preview">
                 <TemplateArtwork style={style} />
                 <span className="template-number">0{index + 1}</span>
@@ -157,12 +122,11 @@ export default function Home() {
                 </div>
                 <span className="template-arrow" aria-hidden="true">↗</span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
         <p className="template-note">
-          These are style previews. The template editor is coming in the next
-          build step.
+          <Link href="/templates">Explore all birthday designs <span aria-hidden="true">↗</span></Link>
         </p>
       </section>
 

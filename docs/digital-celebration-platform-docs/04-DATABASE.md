@@ -37,6 +37,8 @@ MongoDB does not provide relational foreign keys or SQL check constraints. Enfor
 
 Better Auth's MongoDB adapter creates its required indexes at runtime. Atlas database credentials must permit the required index creation. Review startup logs and verify indexes during environment setup.
 
+Run `npm run seed:templates` after configuring `.env.local` to create the original birthday category, published templates and immutable version documents, along with the application indexes used by the marketplace, dashboard, and draft creation. The seed uses stable IDs and `$setOnInsert`, so it is safe to rerun without replacing published template data.
+
 ## Ownership and access
 Better Auth user IDs do not automatically enforce ownership on application documents. Every protected operation must verify the server session, load the resource, and compare its trusted `ownerUserId` to the authenticated user ID. Never accept client-supplied owner IDs or expose the Atlas connection string to the browser.
 

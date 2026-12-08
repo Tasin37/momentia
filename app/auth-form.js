@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "../lib/auth-client.js";
 
-export default function AuthForm({ mode }) {
+export default function AuthForm({ mode, callbackURL = "/dashboard" }) {
   const router = useRouter();
   const isSignUp = mode === "sign-up";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -25,12 +26,12 @@ export default function AuthForm({ mode }) {
             name: name.trim(),
             email: email.trim(),
             password,
-            callbackURL: "/dashboard",
+            callbackURL,
           })
         : await authClient.signIn.email({
             email: email.trim(),
             password,
-            callbackURL: "/dashboard",
+            callbackURL,
           });
 
       if (result.error) {
@@ -43,7 +44,7 @@ export default function AuthForm({ mode }) {
         return;
       }
 
-      router.replace("/dashboard");
+      router.replace(callbackURL);
       router.refresh();
     } catch {
       setError("We couldn’t reach the account service. Please try again.");
@@ -78,20 +79,32 @@ export default function AuthForm({ mode }) {
           value={email}
         />
       </label>
-      <label className="auth-field">
-        <span>Password</span>
-        <input
-          autoComplete={isSignUp ? "new-password" : "current-password"}
-          maxLength={128}
-          minLength={8}
-          name="password"
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
+      <div className="auth-field">
+        <label htmlFor="auth-password">Password</label>
+        <div className="password-input-wrap">
+          <input
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            id="auth-password"
+            maxLength={128}
+            minLength={8}
+            name="password"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            type={isPasswordVisible ? "text" : "password"}
+            value={password}
+          />
+          <button
+            aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+            aria-pressed={isPasswordVisible}
+            className="password-visibility"
+            onClick={() => setIsPasswordVisible((visible) => !visible)}
+            type="button"
+          >
+            {isPasswordVisible ? "Hide" : "Show"}
+          </button>
+        </div>
         {isSignUp && <small>Use at least 8 characters.</small>}
-      </label>
+      </div>
       {error && (
         <p className="auth-error" role="alert">
           {error}
@@ -107,7 +120,15 @@ export default function AuthForm({ mode }) {
       </button>
       <p className="auth-switch">
         {isSignUp ? "Already have an account?" : "New to Momentia?"}{" "}
-        <Link href={isSignUp ? "/sign-in" : "/sign-up"}>
+        <Link
+          href={
+            callbackURL === "/dashboard"
+              ? isSignUp
+                ? "/sign-in"
+                : "/sign-up"
+              : `${isSignUp ? "/sign-in" : "/sign-up"}?next=${encodeURIComponent(callbackURL)}`
+          }
+        >
           {isSignUp ? "Sign in" : "Create an account"}
         </Link>
       </p>

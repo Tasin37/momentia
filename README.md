@@ -2,7 +2,7 @@
 
 Momentia is a mobile-first platform for creating and sharing personalized birthday pages. The implementation follows the product and technical baseline in `docs/digital-celebration-platform-docs/`.
 
-The current app includes the landing page, email/password sign-up and sign-in, and a server-protected dashboard that lists only the signed-in user's saved website documents. Page creation and editing are the next build steps.
+The current app includes the landing page, searchable birthday-design marketplace, email/password sign-up and sign-in, and a server-protected dashboard. Signed-in users can start private drafts from published template versions.
 
 ## Local setup
 
@@ -25,7 +25,15 @@ The current app includes the landing page, email/password sign-up and sign-in, a
    npm run dev
    ```
 
-Never commit `.env` or `.env.local`, or expose database credentials or `BETTER_AUTH_SECRET` to the browser. The auth and database modules are server-only. Application data access must verify ownership on the server.
+5. Seed the original birthday designs and required application indexes:
+
+   ```bash
+   npm run seed:templates
+   ```
+
+   The seed uses stable IDs and insert-only updates, so rerunning it is safe and does not overwrite existing template content.
+
+Never commit `.env` or `.env.local`, or expose database credentials or `BETTER_AUTH_SECRET` to the browser. The auth and database modules are server-only. Application data access must verify ownership on the server. Draft creation takes the owner ID only from the Better Auth session and writes the website and its initial snapshot in one Atlas transaction.
 
 ## MongoDB Atlas setup
 
