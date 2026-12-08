@@ -21,7 +21,7 @@ export default async function EditorPage({ params }) {
     _id: websiteId,
     ownerUserId: session.user.id,
     deletedAt: null,
-    status: "draft",
+    status: { $in: ["draft", "published"] },
   });
 
   if (!website) {
@@ -50,6 +50,10 @@ export default async function EditorPage({ params }) {
         revision: website.draftRevision,
         content: snapshot.content,
         allowedSectionTypes: templateVersion.definition?.allowedSectionTypes || [],
+        status: website.status,
+        slug: website.slug,
+        visibility: website.visibility,
+        activePublicationId: website.activePublicationId ?? null,
       }}
     />
   );

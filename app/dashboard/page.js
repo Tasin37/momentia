@@ -68,12 +68,18 @@ export default async function DashboardPage() {
                   </p>
                 </div>
                 <div className="dashboard-card-actions">
-                  {website.status === "draft" && (
+                  {["draft", "published"].includes(website.status) && (
                     <Link
                       className="dashboard-edit-link"
                       href={`/editor/${encodeURIComponent(website._id.toString())}`}
                     >
-                      Edit draft <span aria-hidden="true">↗</span>
+                      {website.status === "published" ? "Edit page" : "Edit draft"}
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
+                  {website.status === "published" && website.slug && (
+                    <Link className="dashboard-view-link" href={`/p/${website.slug}`}>
+                      View page <span aria-hidden="true">↗</span>
                     </Link>
                   )}
                 </div>

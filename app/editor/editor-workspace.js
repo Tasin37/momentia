@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import BirthdayPageRenderer from "../birthday-page-renderer.js";
 import { sectionRegistry, themePresets } from "../../lib/editor-schema.js";
+import { isValidPageSlug, slugifyTitle } from "../../lib/publishing.js";
 
 const SAVE_MESSAGES = {
   saved: "All changes saved",
@@ -31,6 +33,18 @@ export default function EditorWorkspace({ initialDraft }) {
   const [saveError, setSaveError] = useState("");
   const [mobileView, setMobileView] = useState("preview");
   const [previewSize, setPreviewSize] = useState("desktop");
+  const [isPublished, setIsPublished] = useState(initialDraft.status === "published");
+  const [activePublicationId, setActivePublicationId] = useState(
+    initialDraft.activePublicationId,
+  );
+  const [slug, setSlug] = useState(initialDraft.slug || slugifyTitle(initialDraft.title));
+  const [visibility, setVisibility] = useState(initialDraft.visibility || "public");
+  const [shareUrl, setShareUrl] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
+  const [showPublishDialog, setShowPublishDialog] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState("");
+  const [publicationMessage, setPublicationMessage] = useState("");
   const titleRef = useRef(title);
   const contentRef = useRef(content);
   const revisionRef = useRef(revision);
@@ -38,6 +52,14 @@ export default function EditorWorkspace({ initialDraft }) {
   const timerRef = useRef(null);
   const isSavingRef = useRef(false);
   const conflictRef = useRef(false);
+  const storedSlugRef = useRef(initialDraft.slug);
+  const slugManuallyEditedRef = useRef(Boolean(initialDraft.slug));
+
+  useEffect(() => {
+    if (isPublished && storedSlugRef.current) {
+      setShareUrl(new URL(`/p/${storedSlugRef.current}`, window.location.origin).toString());
+    }
+  }, [isPublished]);
 
   useEffect(
     () => () => {
@@ -75,6 +97,9 @@ export default function EditorWorkspace({ initialDraft }) {
   function updateTitle(value) {
     titleRef.current = value;
     setTitle(value);
+    if (!storedSlugRef.current && !slugManuallyEditedRef.current) {
+      setSlug(slugifyTitle(value));
+    }
     markChanged();
   }
 
@@ -83,6 +108,118 @@ export default function EditorWorkspace({ initialDraft }) {
     contentRef.current = updatedContent;
     setContent(updatedContent);
     markChanged();
+  }
+
+  function openPublishDialog() {
+    if (!slugManuallyEditedRef.current && !storedSlugRef.current) {
+      setSlug(slugifyTitle(title));
+    }
+    setPublishError("");
+    setPublicationMessage("");
+    setShowPublishDialog(true);
+  }
+
+  async function publishPage(event) {
+    event.preventDefault();
+    setPublishError("");
+    setPublicationMessage("");
+
+    if (saveState !== "saved") {
+      setPublishError("Wait for all edits to save before publishing.");
+      return;
+    }
+    if (slugManuallyEditedRef.current && !isValidPageSlug(slug)) {
+      setPublishError("Use 3–60 lowercase letters, numbers, and single hyphens for the page address.");
+      return;
+    }
+
+    setIsPublishing(true);
+    try {
+      const response = await fetch(
+        `/api/websites/${encodeURIComponent(initialDraft.websiteId)}/publish`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            expectedRevision: revisionRef.current,
+            expectedActivePublicationId: activePublicationId,
+            slug: slugManuallyEditedRef.current ? slug : storedSlugRef.current || null,
+            visibility,
+          }),
+        },
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        setPublishError(result.error?.message || "We couldn’t publish your page. Please try again.");
+        return;
+      }
+
+      const publishedUrl = new URL(result.data.path, window.location.origin).toString();
+      storedSlugRef.current = result.data.slug;
+      slugManuallyEditedRef.current = true;
+      setSlug(result.data.slug);
+      setShareUrl(publishedUrl);
+      setVisibility(result.data.visibility);
+      setActivePublicationId(result.data.publicationId);
+      setIsPublished(true);
+      setPublicationMessage("Your page is published.");
+      setShowPublishDialog(false);
+    } catch {
+      setPublishError("We couldn’t reach Momentia. Your saved draft is unchanged.");
+    } finally {
+      setIsPublishing(false);
+    }
+  }
+
+  async function unpublishPage() {
+    if (
+      !activePublicationId ||
+      !window.confirm("Unpublish this page? Its current link will stop working.")
+    ) {
+      return;
+    }
+
+    setPublishError("");
+    setPublicationMessage("");
+    setIsPublishing(true);
+    try {
+      const response = await fetch(
+        `/api/websites/${encodeURIComponent(initialDraft.websiteId)}/unpublish`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ expectedActivePublicationId: activePublicationId }),
+        },
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        setPublishError(result.error?.message || "We couldn’t unpublish your page. Please try again.");
+        return;
+      }
+
+      storedSlugRef.current = null;
+      slugManuallyEditedRef.current = false;
+      setSlug(slugifyTitle(titleRef.current));
+      setActivePublicationId(null);
+      setIsPublished(false);
+      setShareUrl("");
+      setPublicationMessage("Public access has been revoked. Your page is now a private draft.");
+    } catch {
+      setPublishError("We couldn’t reach Momentia. The current published page may still be accessible.");
+    } finally {
+      setIsPublishing(false);
+    }
+  }
+
+  async function copyPublishedUrl() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareMessage("Link copied.");
+    } catch {
+      setShareMessage("Copy isn’t available here. Select and copy the link above.");
+    }
   }
 
   async function saveDraft() {
@@ -219,8 +356,63 @@ export default function EditorWorkspace({ initialDraft }) {
           >
             Save now
           </button>
+          <button
+            className="editor-publish-button"
+            disabled={saveState !== "saved" || isPublishing}
+            onClick={openPublishDialog}
+            type="button"
+          >
+            {isPublished ? "Republish" : "Publish"}
+          </button>
         </div>
       </header>
+
+      {isPublished && shareUrl && (
+        <div className="editor-published-bar">
+          <div className="editor-published-url">
+            <p>
+              Published · {visibility.charAt(0).toUpperCase() + visibility.slice(1)}
+              {visibility === "private" && " · Only you can view this page"}
+            </p>
+            <a href={shareUrl} rel="noreferrer" target="_blank">{shareUrl}</a>
+          </div>
+          <div className="editor-published-actions">
+            {visibility !== "private" && (
+              <button onClick={() => void copyPublishedUrl()} type="button">
+                Copy link
+              </button>
+            )}
+            <a href={shareUrl} rel="noreferrer" target="_blank">View page ↗</a>
+            {visibility !== "private" && (
+              <details className="editor-qr-details">
+                <summary>QR code</summary>
+                <div
+                  aria-label={`QR code for ${shareUrl}`}
+                  className="editor-qr-code"
+                  role="img"
+                >
+                  <QRCodeSVG aria-hidden="true" includeMargin size={148} value={shareUrl} />
+                </div>
+              </details>
+            )}
+            <button
+              className="editor-unpublish-button"
+              disabled={isPublishing}
+              onClick={() => void unpublishPage()}
+              type="button"
+            >
+              Unpublish
+            </button>
+          </div>
+          {shareMessage && <p className="editor-share-message" role="status">{shareMessage}</p>}
+        </div>
+      )}
+      {publicationMessage && (
+        <p className="editor-publication-message" role="status">{publicationMessage}</p>
+      )}
+      {publishError && !showPublishDialog && (
+        <p className="editor-publication-error" role="alert">{publishError}</p>
+      )}
 
       <nav className="editor-mobile-nav" aria-label="Editor panels">
         {[
@@ -502,6 +694,91 @@ export default function EditorWorkspace({ initialDraft }) {
           <p className="editor-revision">Revision {revision}</p>
         </aside>
       </div>
+
+      {showPublishDialog && (
+        <div className="editor-dialog-backdrop">
+          <section
+            aria-labelledby="publish-dialog-title"
+            aria-modal="true"
+            className="editor-publish-dialog"
+            role="dialog"
+          >
+            <button
+              aria-label="Close publish settings"
+              className="editor-dialog-close"
+              disabled={isPublishing}
+              onClick={() => setShowPublishDialog(false)}
+              type="button"
+            >
+              ×
+            </button>
+            <span className="eyebrow"><span /> READY TO SHARE</span>
+            <h2 id="publish-dialog-title">
+              {isPublished ? "Republish your page" : "Publish your page"}
+            </h2>
+            <p className="editor-dialog-intro">
+              Publishing creates a new, saved version. Your latest editor changes must be saved first.
+            </p>
+            <form className="editor-publish-form" onSubmit={publishPage}>
+              <label className="editor-publish-slug">
+                <span>Page address</span>
+                <span className="editor-slug-input">
+                  <span>/p/</span>
+                  <input
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    maxLength={60}
+                    minLength={3}
+                    onChange={(event) => {
+                      slugManuallyEditedRef.current = true;
+                      setSlug(event.target.value);
+                    }}
+                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                    value={slug}
+                  />
+                </span>
+                <small>Use 3–60 lowercase letters, numbers, and hyphens.</small>
+              </label>
+
+              <fieldset className="editor-visibility-options">
+                <legend>Who can view this page?</legend>
+                {[
+                  ["public", "Public", "Anyone can visit. The page may be discoverable."],
+                  ["unlisted", "Unlisted", "Anyone with the link can visit. This is not private."],
+                  ["private", "Private", "Only you can view it while signed in."],
+                ].map(([value, label, description]) => (
+                  <label className="editor-visibility-choice" key={value}>
+                    <input
+                      checked={visibility === value}
+                      name="visibility"
+                      onChange={() => setVisibility(value)}
+                      type="radio"
+                      value={value}
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <small>{description}</small>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+
+              {publishError && <p className="editor-publication-error" role="alert">{publishError}</p>}
+              <button
+                className="editor-publish-confirm"
+                disabled={saveState !== "saved" || isPublishing}
+                type="submit"
+              >
+                {isPublishing
+                  ? "Publishing…"
+                  : isPublished
+                    ? "Publish a new version"
+                    : "Publish page"}
+              </button>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

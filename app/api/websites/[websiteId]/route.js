@@ -73,11 +73,11 @@ export async function PATCH(request, { params }) {
         return;
       }
 
-      if (website.status !== "draft") {
+      if (!["draft", "published"].includes(website.status)) {
         outcome = {
           status: 409,
           code: "DRAFT_NOT_EDITABLE",
-          message: "Only unpublished drafts can be edited right now.",
+          message: "This page can no longer be edited.",
         };
         return;
       }
@@ -126,7 +126,7 @@ export async function PATCH(request, { params }) {
           _id: websiteId,
           ownerUserId: session.user.id,
           deletedAt: null,
-          status: "draft",
+          status: website.status,
           draftRevision: body.expectedRevision,
         },
         {

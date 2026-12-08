@@ -15,7 +15,7 @@ Let Better Auth manage its `user`, `session`, `account` and `verification` colle
 - `template_versions`: template ID, version number, definition document, schema/runtime version, preview asset, published date.
 - `websites`: owner user ID, pinned template version ID, title, unique nullable slug, visibility, status, draft revision, active publication ID, created/updated dates, soft-delete date.
 - `website_draft_snapshots`: website ID, revision, validated content document, created date.
-- `website_publications`: website ID, publication number, template version ID, immutable content snapshot, visibility at publish, publisher ID, published/unpublished dates.
+- `website_publications`: website ID, publication number, title and content snapshots, template version ID, visibility and slug at publish, publisher ID, published/unpublished dates.
 - `website_media`: website ID, owner ID, bucket/path, original filename, MIME, size, dimensions, processing status, created/updated dates.
 - `website_views` (optional): website/publication IDs, viewed date, privacy-preserving coarse metadata.
 - `guest_messages` (optional): website/publication IDs, display name, message, moderation status, dates.
@@ -30,14 +30,14 @@ Create and verify indexes for:
 - Unique template slug and `(templateId, versionNumber)`.
 - Unique website slug where the slug is present.
 - Website owner plus descending update date for dashboard listing.
-- Unique `(websiteId, revision)` and `(websiteId, publicationNumber)`.
-- Website/publication history and media lookup by website/date.
+- Unique `(websiteId, revision)` and `(websiteId, publicationNumber)`, plus `(websiteId, publishedAt descending)` for publication history.
+- Media lookup by website/date.
 
 MongoDB does not provide relational foreign keys or SQL check constraints. Enforce referential integrity, positive revisions, valid visibility/status values, and nonnegative media sizes in server-side validation and repository operations. Add validators/indexes for important persisted invariants where appropriate.
 
 Better Auth's MongoDB adapter creates its required indexes at runtime. Atlas database credentials must permit the required index creation. Review startup logs and verify indexes during environment setup.
 
-Run `npm run seed:templates` after configuring `.env.local` to create the original birthday category, published templates and immutable version documents, along with the application indexes used by the marketplace, dashboard, and draft creation. The seed uses stable IDs and `$setOnInsert`, so it is safe to rerun without replacing published template data.
+Run `npm run seed:templates` after configuring `.env.local` to create the original birthday category, published templates and immutable version documents, along with the application indexes used by the marketplace, dashboard, draft creation, and publication history. The seed uses stable IDs and `$setOnInsert`, so it is safe to rerun without replacing published template data.
 
 ## Ownership and access
 Better Auth user IDs do not automatically enforce ownership on application documents. Every protected operation must verify the server session, load the resource, and compare its trusted `ownerUserId` to the authenticated user ID. Never accept client-supplied owner IDs or expose the Atlas connection string to the browser.

@@ -31,7 +31,7 @@ Server checks ownership, quota, file constraints and stored object. Upload permi
 ## Publishing
 - `POST /api/websites/:id/publish` — validate, check slug, create immutable snapshot transactionally.
 - `POST /api/websites/:id/unpublish` — revoke public resolution and invalidate cache.
-- `GET /api/publications/:slug` — return active publication only if visibility permits. Private requires server-side authorization.
+- `GET /p/:slug` — render the active publication only. Private pages require server-side authorization; unlisted pages are link-accessible and not indexed.
 
 ## Optional/later
 - `POST /api/websites/:id/guest-messages` (rate-limited/moderated)

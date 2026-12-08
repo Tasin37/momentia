@@ -33,6 +33,13 @@ if (!uri || !databaseName) {
     await database
       .collection("website_draft_snapshots")
       .createIndex({ websiteId: 1, revision: 1 }, { unique: true });
+    await database.collection("website_publications").createIndex(
+      { websiteId: 1, publicationNumber: 1 },
+      { unique: true },
+    );
+    await database
+      .collection("website_publications")
+      .createIndex({ websiteId: 1, publishedAt: -1 });
 
     await database.collection("occasion_categories").updateOne(
       { _id: "birthday" },
