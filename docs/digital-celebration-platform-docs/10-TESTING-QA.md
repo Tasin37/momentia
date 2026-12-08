@@ -24,7 +24,7 @@ Performance: recipient page, image delivery and editor bundle.
 13. AI suggestion is not applied without user action.
 
 ## Definition of done
-Requirements implemented; server authz; validation/errors; tests for rules/security; no committed secrets; accessibility/responsive checks; lint/build pass; migrations reproducible; docs updated.
+Requirements implemented; server authz; validation/errors; tests for rules/security; no committed secrets; accessibility/responsive checks; lint/build pass; database setup reproducible; docs updated.
 
 ## Release checklist
 Verify production environment variables, backups, storage policies/quotas, auth callbacks, domain/TLS, cache invalidation, monitoring, privacy/abuse pages and desktop/mobile smoke tests.

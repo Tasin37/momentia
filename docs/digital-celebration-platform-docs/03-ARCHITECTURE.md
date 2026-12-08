@@ -5,7 +5,7 @@ Browser
   -> Next.js App Router (public pages, dashboard/editor, admin, APIs)
   -> Application services (session, authorization, validation, use cases)
   -> Repositories and storage adapters
-  -> Better Auth data + application PostgreSQL + Supabase Storage
+  -> Better Auth and application collections in MongoDB Atlas + Supabase Storage
 ```
 
 ## Trust boundaries

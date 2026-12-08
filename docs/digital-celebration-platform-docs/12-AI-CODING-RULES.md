@@ -1,10 +1,10 @@
 # AI Coding Agent Rules
 
 1. Read PRD, TRD, architecture, database, API, editor, security and QA docs before coding.
-2. Do not change stack without explicit approval. Keep Next.js App Router, React, JavaScript, Tailwind, Supabase, Better Auth and Vercel.
+2. Do not change stack without explicit approval. Keep Next.js App Router, React, JavaScript, Tailwind, MongoDB Atlas, Better Auth and Vercel; use Supabase Storage only for object storage if configured.
 3. Better Auth is the sole auth provider. Do not add Supabase Auth in parallel.
 4. Verify sessions and resource ownership on every protected server operation. Never trust client owner IDs, roles, prices or entitlements.
-5. Do not assume Better Auth IDs populate Supabase `auth.uid()`.
+5. Store Better Auth IDs in application ownership fields and enforce ownership on the server.
 6. Keep mutable drafts separate from immutable publication snapshots.
 7. Pin websites to immutable template versions.
 8. Use transactions for critical multi-record operations and revision checks for autosave.

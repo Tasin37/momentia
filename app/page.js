@@ -57,8 +57,8 @@ export default function Home() {
           <a href="#templates">Templates</a>
           <a href="#how-it-works">How it works</a>
         </nav>
-        <a className="header-link" href="#templates">
-          Find your design <span aria-hidden="true">↗</span>
+        <a className="header-link" href="/sign-in">
+          Sign in <span aria-hidden="true">↗</span>
         </a>
       </header>
 

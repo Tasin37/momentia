@@ -1,19 +1,19 @@
 # Technical Requirements
 
 ## Stack
-Next.js App Router, React, JavaScript, Tailwind CSS, Supabase PostgreSQL/Storage, Better Auth, Vercel, Zod. React Hook Form optional; Motion for restrained animation; dnd-kit only for constrained section ordering.
+Next.js App Router, React, JavaScript, Tailwind CSS, MongoDB Atlas, Supabase Storage, Better Auth, Vercel, Zod. React Hook Form optional; Motion for restrained animation; dnd-kit only for constrained section ordering.
 
 ## Architecture
 Modular monolith with domain modules: auth, users, templates, websites, editor, media, publishing, public-pages, analytics, admin. Billing and AI are later modules.
 
 ## Layers
-UI → route handlers/server actions → application services → domain validation → repositories → PostgreSQL/Storage. Authorization must not live only in UI components.
+UI → route handlers/server actions → application services → domain validation → repositories → MongoDB Atlas/Storage. Authorization must not live only in UI components.
 
 ## Database access
-Choose either parameterized SQL repositories or Drizzle ORM as the primary pattern. Avoid mixing query systems unnecessarily. Use transactions for publication and other multi-record critical operations. Supabase MCP is a development aid, not a runtime database connection.
+Use the official MongoDB Node.js driver as the primary application data-access pattern; do not add a second ORM. Use MongoDB transactions for critical multi-document operations on Atlas replica sets. Supabase Storage is an object-storage integration, not the application database.
 
 ## Authentication
-Better Auth is the only app identity/session provider. Generate its schema using its supported adapter workflow; do not invent internal tables. Store Better Auth user IDs in application ownership columns. Better Auth does not automatically populate Supabase `auth.uid()`. Keep privileged access server-side for MVP.
+Better Auth is the only app identity/session provider. Use its MongoDB adapter and let it manage its auth collections and indexes; do not handcraft its internal schema. Store Better Auth user IDs in application ownership fields and verify ownership server-side.
 
 ## Content
 Drafts are mutable and revisioned; publications are immutable snapshots. Content is JSON validated against the pinned template schema. Templates are versioned. Unknown section types must not execute.

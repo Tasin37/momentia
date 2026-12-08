@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Phase 0 — Foundation
-Confirm name/identity, user flows, wireframes, Next.js repo, Supabase, Better Auth, Vercel environments, CI, migrations and monitoring.
+Confirm name/identity, user flows, wireframes, Next.js repo, MongoDB Atlas, Better Auth, Vercel environments, CI, database setup and monitoring.
 
 ## Phase 1 — Identity/dashboard
 Sign-up/sign-in, profile/locale, protected dashboard, create/list owned drafts.

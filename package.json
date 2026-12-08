@@ -10,26 +10,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "auth:schema": "auth generate --adapter drizzle --dialect postgresql --config ./lib/auth-schema.config.js --output ./db/schema/auth-schema.js --yes",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.30",
+    "@better-auth/mongo-adapter": "1.7.30",
     "better-auth": "1.7.30",
-    "drizzle-orm": "0.45.4",
+    "mongodb": "7.10.0",
     "next": "16.5.1",
-    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/pg": "8.23.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "auth": "1.7.30",
-    "dotenv": "18.0.10",
-    "drizzle-kit": "0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3"

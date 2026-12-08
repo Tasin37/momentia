@@ -6,8 +6,8 @@ IDOR/BOLA, session theft, XSS, malicious uploads, draft leakage, private page ex
 ## Authentication/authorization
 Verify Better Auth session on every protected server request. Check ownership/permission for each resource. Never trust client owner IDs, roles, admin flags, prices or entitlements. Rate-limit authentication and sensitive endpoints.
 
-## Better Auth + Supabase
-Better Auth is the sole app identity provider. Its identity does not automatically populate Supabase `auth.uid()`. Do not assume Supabase RLS protects application rows without explicit, tested identity mapping. Keep privileged DB access server-side; service-role key must never reach browser.
+## Better Auth + MongoDB Atlas
+Better Auth is the sole app identity provider and uses its MongoDB adapter. Store Better Auth user IDs in application ownership fields and check them on every protected server operation. Keep the Atlas connection string server-side; never expose it to the browser. Supabase Storage credentials, if used, also remain server-side.
 
 ## Content
 Treat user text as plain text. Never execute user HTML/JS/CSS. Strictly sanitize any future rich text. Validate section type/config against pinned template schema.

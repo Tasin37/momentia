@@ -2,6 +2,8 @@
 
 Momentia is a mobile-first platform for creating and sharing personalized birthday pages. The implementation follows the product and technical baseline in `docs/digital-celebration-platform-docs/`.
 
+The current app includes the landing page, email/password sign-up and sign-in, and a server-protected dashboard that lists only the signed-in user's saved website documents. Page creation and editing are the next build steps.
+
 ## Local setup
 
 1. Install the project dependencies:
@@ -10,43 +12,28 @@ Momentia is a mobile-first platform for creating and sharing personalized birthd
    npm install
    ```
 
-2. Copy `.env.example` to `.env`. Set `DATABASE_URL` to a Supabase PostgreSQL connection string and `BETTER_AUTH_URL` to the app origin.
-3. Generate a secret locally, then set it as `BETTER_AUTH_SECRET` in `.env`:
+2. Copy `.env.example` to `.env.local` (or `.env`). Set `MONGODB_URI` to the MongoDB Atlas connection string, `MONGODB_DATABASE` to the database name, and `BETTER_AUTH_URL` to the app origin.
+3. Generate a secret locally, then set it as `BETTER_AUTH_SECRET` in the same environment file:
 
    ```bash
    node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-4. Generate Better Auth's Drizzle schema and create a migration:
-
-   ```bash
-   npm run auth:schema
-   npm run db:generate
-   ```
-
-5. Review the generated migration, then apply it to a development or staging database:
-
-   ```bash
-   npm run db:migrate
-   ```
-
-6. Start the app:
+4. Start the app:
 
    ```bash
    npm run dev
    ```
 
-Never commit `.env` or expose database credentials or `BETTER_AUTH_SECRET` to the browser. The auth and database modules are server-only. Better Auth's identity is not assumed to populate Supabase `auth.uid()`; application data access must verify ownership on the server.
+Never commit `.env` or `.env.local`, or expose database credentials or `BETTER_AUTH_SECRET` to the browser. The auth and database modules are server-only. Application data access must verify ownership on the server.
 
-## Database scripts
+## MongoDB Atlas setup
 
-- `npm run auth:schema` regenerates Better Auth's internal schema through its supported CLI.
-- `npm run db:generate` creates a Drizzle migration from the schema in `db/schema/`.
-- `npm run db:migrate` applies pending migrations using `DATABASE_URL`.
+Create an Atlas database user and allowlist the development machine's IP in Network Access. Use an Atlas connection string with credentials stored only in local environment variables. Better Auth's MongoDB adapter creates its required collections and indexes at runtime; SQL schema generation and migrations are not used.
 
-Do not run migrations against production without reviewing them and following the staging/backup process in the deployment specification.
+Atlas clusters are replica sets and support MongoDB transactions. The Better Auth adapter receives the shared client so it can use transactions. Keep multi-document application changes transactional and review the deployment/backups process before production changes.
 
-Use Node.js 22.13 or later. Keep the `auth` CLI version aligned with `better-auth`.
+Use Node.js 22.13 or later.
 
 ## Validation
 
