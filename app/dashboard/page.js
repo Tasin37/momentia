@@ -67,6 +67,16 @@ export default async function DashboardPage() {
                       : ""}
                   </p>
                 </div>
+                <div className="dashboard-card-actions">
+                  {website.status === "draft" && (
+                    <Link
+                      className="dashboard-edit-link"
+                      href={`/editor/${encodeURIComponent(website._id.toString())}`}
+                    >
+                      Edit draft <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -78,7 +88,7 @@ export default async function DashboardPage() {
               Your saved pages will show up here. Choose a birthday style to
               start imagining what you could make.
             </p>
-            <Link className="text-link" href="/#templates">
+            <Link className="text-link" href="/templates">
               Explore birthday styles <span aria-hidden="true">↗</span>
             </Link>
           </div>

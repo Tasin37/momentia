@@ -44,3 +44,5 @@ Better Auth user IDs do not automatically enforce ownership on application docum
 
 ## Publication transaction
 Atlas replica sets support transactions. For publication, check ownership and expected revision, validate content, insert the immutable snapshot, update the active publication pointer/status, and commit using one MongoDB session/transaction. On failure, abort so the prior active publication remains intact. Retry transient transaction errors according to the MongoDB driver's guidance.
+
+Editor autosave uses the same revision invariant: verify the authenticated owner and expected draft revision, validate against the pinned template version, insert a new immutable draft snapshot, and update the website revision in one transaction. A revision conflict must not overwrite the submitted local edits.
